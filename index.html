@@ -1,510 +1,102 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Так выглядит космос — IT-симуляция вселенной</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: #04050a;
-      color: #ffffff;
-      overflow-x: hidden;
-    }
-
-    #bg-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
-      display: block;
-    }
-
-    /* Навигация */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 22px 8%;
-      backdrop-filter: blur(10px);
-      background: rgba(4, 5, 10, 0.5);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .logo {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, #7dd3fc, #c084fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 24px;
-      align-items: center;
-    }
-
-    .nav-links a.link {
-      color: #94a3b8;
-      text-decoration: none;
-      font-size: 0.95rem;
-      transition: 0.2s;
-    }
-
-    .nav-links a.link:hover {
-      color: #ffffff;
-    }
-
-    .nav-btn {
-      padding: 10px 22px;
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      border-radius: 30px;
-      color: #fff;
-      text-decoration: none;
-      font-size: 0.9rem;
-      transition: 0.3s;
-    }
-
-    .nav-btn:hover {
-      background: rgba(192, 132, 252, 0.2);
-      box-shadow: 0 0 20px rgba(192, 132, 252, 0.4);
-    }
-
-    /* Главный экран (Hero) */
-    .hero {
-      min-height: 86vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    .badge {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 7px 18px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      color: #7dd3fc;
-      margin-bottom: 24px;
-      backdrop-filter: blur(6px);
-      font-family: "Courier New", Courier, monospace;
-    }
-
-    h1 {
-      font-size: clamp(2.8rem, 7vw, 5.2rem);
-      font-weight: 800;
-      line-height: 1.08;
-      max-width: 900px;
-      margin-bottom: 24px;
-      letter-spacing: -1px;
-    }
-
-    h1 span {
-      background: linear-gradient(90deg, #38bdf8 0%, #818cf8 50%, #e879f9 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 40px rgba(129, 140, 248, 0.3);
-    }
-
-    p.subtitle {
-      font-size: 1.15rem;
-      color: #cbd5e1;
-      max-width: 650px;
-      line-height: 1.65;
-      margin-bottom: 36px;
-    }
-
-    /* Живая телеметрия кода */
-    .telemetry {
-      display: flex;
-      gap: 24px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-bottom: 36px;
-      padding: 12px 24px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      backdrop-filter: blur(8px);
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.9rem;
-      color: #94a3b8;
-    }
-
-    .telemetry span strong {
-      color: #38bdf8;
-    }
-
-    /* Форма */
-    .cta-form {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-      width: 100%;
-      max-width: 480px;
-    }
-
-    .cta-form input {
-      flex: 1;
-      min-width: 240px;
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(10, 12, 24, 0.8);
-      color: #fff;
-      font-size: 1rem;
-      outline: none;
-      backdrop-filter: blur(10px);
-    }
-
-    .cta-form input:focus {
-      border-color: #818cf8;
-    }
-
-    .cta-form button {
-      padding: 16px 32px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      color: #04050a;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .cta-form button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(129, 140, 248, 0.45);
-    }
-
-    #status-msg {
-      margin-top: 14px;
-      font-size: 0.95rem;
-      color: #6ee7b7;
-      min-height: 24px;
-    }
-
-    /* Секция: Как устроен код */
-    .tech-section {
-      padding: 80px 8% 110px;
-      max-width: 1240px;
-      margin: 0 auto;
-    }
-
-    .section-title {
-      text-align: center;
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    .section-desc {
-      text-align: center;
-      color: #94a3b8;
-      max-width: 620px;
-      margin: 0 auto 50px;
-      line-height: 1.6;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      background: rgba(12, 16, 30, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-      padding: 32px 28px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.3s, border-color 0.3s;
-    }
-
-    .card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(129, 140, 248, 0.5);
-    }
-
-    .card-tag {
-      display: inline-block;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.8rem;
-      color: #e879f9;
-      background: rgba(232, 121, 249, 0.12);
-      padding: 4px 12px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-    }
-
-    .card h3 {
-      font-size: 1.3rem;
-      margin-bottom: 12px;
-      color: #f8fafc;
-    }
-
-    .card p {
-      color: #94a3b8;
-      font-size: 0.98rem;
-      line-height: 1.6;
-    }
-
-    footer {
-      text-align: center;
-      padding: 28px 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      color: #64748b;
-      font-size: 0.9rem;
-      background: rgba(4, 5, 10, 0.7);
-      backdrop-filter: blur(8px);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Так выглядит космос — IT-симуляция</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html{scroll-behavior:smooth}
+body{background:#04050a;color:#fff;overflow-x:hidden}
+#bg-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 8%;backdrop-filter:blur(10px);background:rgba(4,5,10,0.5);border-bottom:1px solid rgba(255,255,255,0.08);position:sticky;top:0;z-index:10}
+.logo{font-size:1.3rem;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,#7dd3fc,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:20px;align-items:center}
+.nav-links a{color:#94a3b8;text-decoration:none;font-size:0.9rem}
+.nav-btn{padding:9px 20px;border:1px solid rgba(192,132,252,0.45);border-radius:30px;color:#fff !important}
+.hero{min-height:86vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px}
+.badge{background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);padding:7px 16px;border-radius:20px;font-size:0.85rem;color:#7dd3fc;margin-bottom:22px;font-family:monospace}
+h1{font-size:clamp(2.8rem,7vw,5rem);font-weight:800;line-height:1.1;margin-bottom:22px}
+h1 span{background:linear-gradient(90deg,#38bdf8,#818cf8,#e879f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{font-size:1.1rem;color:#cbd5e1;max-width:640px;line-height:1.6;margin-bottom:32px}
+.telemetry{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-bottom:32px;padding:12px 22px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.1);border-radius:14px;backdrop-filter:blur(8px);font-family:monospace;font-size:0.9rem;color:#94a3b8}
+.telemetry strong{color:#38bdf8}
+.cta-form{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:460px}
+.cta-form input{flex:1;min-width:220px;padding:15px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);background:rgba(10,12,24,0.8);color:#fff;outline:none}
+.cta-form button{padding:15px 28px;border-radius:12px;border:none;background:linear-gradient(90deg,#38bdf8,#818cf8);color:#04050a;font-weight:700;cursor:pointer}
+#status-msg{margin-top:14px;font-size:0.95rem;color:#6ee7b7;min-height:22px}
+.tech-section{padding:70px 8% 100px;max-width:1200px;margin:0 auto}
+.section-title{text-align:center;font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:12px}
+.section-desc{text-align:center;color:#94a3b8;max-width:600px;margin:0 auto 45px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.card{background:rgba(12,16,30,0.75);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:28px;backdrop-filter:blur(12px)}
+.card-tag{display:inline-block;font-family:monospace;font-size:0.8rem;color:#e879f9;background:rgba(232,121,249,0.12);padding:4px 10px;border-radius:8px;margin-bottom:14px}
+.card h3{font-size:1.25rem;margin-bottom:10px}
+.card p{color:#94a3b8;font-size:0.95rem;line-height:1.6}
+footer{text-align:center;padding:24px;border-top:1px solid rgba(255,255,255,0.08);color:#64748b;font-size:0.85rem}
+</style>
 </head>
 <body>
-
-  <canvas id="bg-canvas"></canvas>
-
-  <header>
-    <div class="logo">COSMOS // IT</div>
-    <div class="nav-links">
-      <a href="#algorithms" class="link">Как работает код</a>
-      <a href="#start" class="nav-btn">Запустить симуляцию</a>
-    </div>
-  </header>
-
-  <main class="hero" id="start">
-    <div class="badge">&lt;canvas&gt; 60 FPS • Двигайте курсором для создания гравитации</div>
-    <h1>Так выглядит <span>космос</span></h1>
-    <p class="subtitle">
-      Интерактивная IT-симуляция вселенной на чистом JavaScript. Алгоритмы в реальном времени просчитывают векторы гравитации, орбиты и световые связи между звёздами прямо в вашем браузере.
-    </p>
-
-    <div class="telemetry">
-      <span>Объектов в кадре: <strong id="stat-stars">255</strong></span>
-      <span>Активных связей: <strong id="stat-links">0</strong></span>
-      <span>Курсор-аттрактор: <strong id="stat-gravity">Ожидание</strong></span>
-    </div>
-
-    <form class="cta-form" onsubmit="handleForm(event)">
-      <input type="email" id="email" placeholder="Ваш email для доступа к исходному коду..." required>
-      <button type="submit">Получить код</button>
-    </form>
-    <div id="status-msg"></div>
-  </main>
-
-  <section class="tech-section" id="algorithms">
-    <h2 class="section-title">Космос на языке программирования</h2>
-    <p class="section-desc">
-      На этой странице нет ни одного готового видео или картинки — вся вселенная рисуется математическими формулами «на лету».
-    </p>
-
-    <div class="cards-grid">
-      <div class="card">
-        <div class="card-tag">Math.hypot() &amp; Vectors</div>
-        <h3>Физика гравитации в коде</h3>
-        <p>
-          Движок 60 раз в секунду пересчитывает координаты и векторы скорости каждого узла. Ваш курсор работает как массивный аттрактор, притягивая ближайшие звёзды.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-tag">HTML5 Canvas API</div>
-        <h3>Процедурный рендеринг</h3>
-        <p>
-          Многослойная туманность, мерцание далёких звёзд и неоновое свечение генерируются алгоритмами в реальном времени с минимальной нагрузкой на процессор.
-        </p>
-      </div>
-
-      <div class="card">
-        <div class="card-tag">O(n²) Graph Network</div>
-        <h3>Динамические созвездия</h3>
-        <p>
-          Скрипт непрерывно вычисляет евклидово расстояние между парами точек и автоматически строит световые связи с расчётом прозрачности при их сближении.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    Интерактивный веб-проект на стыке астрофизики и фронтенд-разработки • Создано на чистом JavaScript
-  </footer>
-
-  <script>
-    function handleForm(e) {
-      e.preventDefault();
-      const email = document.getElementById('email').value;
-      document.getElementById('status-msg').textContent = `Доступ к репозиторию и формулам отправлен на ${email}!`;
-      e.target.reset();
-    }
-
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-    const statLinksEl = document.getElementById('stat-links');
-    const statGravityEl = document.getElementById('stat-gravity');
-
-    let width, height;
-    let stars = [];
-    let constellations = [];
-    const numBackgroundStars = 180;
-    const numNodes = 75;
-    const connectionDistance = 145;
-    const mouseRadius = 200;
-    const mouse = { x: -1000, y: -1000 };
-
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-statGravityEl.textContent = X:${Math.round(mouse.x)} Y:${Math.round(mouse.y)};
-});
-window.addEventListener('mouseout', () => {
-mouse.x = -1000;
-mouse.y = -1000;
-statGravityEl.textContent = 'Ожидание';
-});
-class Star {
-constructor() {
-this.x = Math.random() * width;
-this.y = Math.random() * height;
-this.size = Math.random() * 1.4 + 0.3;
-this.alpha = Math.random();
-this.twinkleSpeed = (Math.random() - 0.5) * 0.02;
-}
-update() {
-this.alpha += this.twinkleSpeed;
-if (this.alpha > 1 || this.alpha < 0.15) {
-this.twinkleSpeed *= -1;
-}
-}
-draw() {
-ctx.beginPath();
-ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-ctx.fillStyle = rgba(255, 255, 255, ${this.alpha});
-ctx.fill();
-}
-}
-class Node {
-constructor() {
-this.x = Math.random() * width;
-this.y = Math.random() * height;
-this.vx = (Math.random() - 0.5) * 0.9;
-this.vy = (Math.random() - 0.5) * 0.9;
-this.size = Math.random() * 2.2 + 1.2;
-}
-update() {
-this.x += this.vx;
-this.y += this.vy;
-if (this.x < 0 || this.x > width) this.vx *= -1;
-if (this.y < 0 || this.y > height) this.vy *= -1;
-const dx = mouse.x - this.x;
-const dy = mouse.y - this.y;
-const dist = Math.hypot(dx, dy);
-if (dist < mouseRadius && dist > 20) {
-this.x += dx * 0.015;
-this.y += dy * 0.015;
-}
-}
-draw() {
-ctx.beginPath();
-ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(125, 211, 252, 0.9)';
-ctx.shadowBlur = 8;
-ctx.shadowColor = '#38bdf8';
-ctx.fill();
-ctx.shadowBlur = 0;
-}
-}
-function init() {
+<canvas id="bg-canvas"></canvas>
+<header>
+  <div class="logo">COSMOS // IT</div>
+  <div class="nav-links"><a href="#algorithms">Как работает код</a><a href="#start" class="nav-btn">Запустить</a></div>
+</header>
+<main class="hero" id="start">
+  <div class="badge">&lt;canvas&gt; 60 FPS • Двигайте курсором для создания гравитации</div>
+  <h1>Так выглядит <span>космос</span></h1>
+  <p class="subtitle">Интерактивная IT-симуляция вселенной на чистом JavaScript. Алгоритмы в реальном времени просчитывают векторы гравитации, орбиты и световые связи между звёздами.</p>
+  <div class="telemetry">
+    <span>Объектов: <strong>255</strong></span>
+    <span>Связей: <strong id="stat-links">0</strong></span>
+    <span>Аттрактор: <strong id="stat-gravity">Ожидание</strong></span>
+  </div>
+  <form class="cta-form" id="cta-form">
+    <input type="email" id="email" placeholder="Ваш email для доступа к коду..." required>
+    <button type="submit">Получить код</button>
+  </form>
+  <div id="status-msg"></div>
+</main>
+<section class="tech-section" id="algorithms">
+  <h2 class="section-title">Космос на языке программирования</h2>
+  <p class="section-desc">Ни одной готовой картинки — вся вселенная рисуется математическими формулами «на лету».</p>
+  <div class="cards-grid">
+    <div class="card"><div class="card-tag">Math.hypot() &amp; Vectors</div><h3>Физика гравитации в коде</h3><p>Движок 60 раз в секунду пересчитывает координаты и векторы скорости каждого узла. Курсор работает как массивный аттрактор, притягивая звёзды.</p></div>
+    <div class="card"><div class="card-tag">HTML5 Canvas API</div><h3>Процедурный рендеринг</h3><p>Туманность, мерцание звёзд и неоновое свечение генерируются алгоритмами в реальном времени с минимальной нагрузкой на процессор.</p></div>
+    <div class="card"><div class="card-tag">O(n²) Graph Network</div><h3>Динамические созвездия</h3><p>Скрипт вычисляет евклидово расстояние между точками и строит световые связи с расчётом прозрачности при их сближении.</p></div>
+  </div>
+</section>
+<footer>Интерактивный веб-проект на стыке астрофизики и фронтенд-разработки • JavaScript</footer>
+<script>
+document.getElementById('cta-form').onsubmit=e=>{e.preventDefault();document.getElementById('status-msg').textContent='Доступ отправлен на '+document.getElementById('email').value;e.target.reset()};
+const c=document.getElementById('bg-canvas'),ctx=c.getContext('2d'),sL=document.getElementById('stat-links'),sG=document.getElementById('stat-gravity');
+let W,H,stars=[],nodes=[],m={x:-1e3,y:-1e3};
+const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+onresize=resize;
+onmousemove=e=>{m.x=e.clientX;m.y=e.clientY;sG.textContent=`X:${m.x|0} Y:${m.y|0}`};
+onmouseout=()=>{m.x=m.y=-1e3;sG.textContent='Ожидание'};
 resize();
-stars = [];
-constellations = [];
-for (let i = 0; i < numBackgroundStars; i++) {
-stars.push(new Star());
-}
-for (let i = 0; i < numNodes; i++) {
-constellations.push(new Node());
-}
-}
-function drawNebula() {
-const gradient = ctx.createRadialGradient(
-width * 0.5, height * 0.45, 50,
-width * 0.5, height * 0.45, Math.max(width, height) * 0.65
-);
-gradient.addColorStop(0, 'rgba(49, 16, 82, 0.25)');
-gradient.addColorStop(0.5, 'rgba(15, 23, 42, 0.15)');
-gradient.addColorStop(1, 'rgba(4, 5, 10, 0)');
-ctx.fillStyle = gradient;
-ctx.fillRect(0, 0, width, height);
-}
-function animate() {
-ctx.fillStyle = 'rgba(4, 5, 10, 0.85)';
-ctx.fillRect(0, 0, width, height);
-drawNebula();
-for (let star of stars) {
-star.update();
-star.draw();
-}
-let activeLinks = 0;
-for (let i = 0; i < constellations.length; i++) {
-constellations[i].update();
-constellations[i].draw();
-for (let j = i + 1; j < constellations.length; j++) {
-const dist = Math.hypot(
-constellations[i].x - constellations[j].x,
-constellations[i].y - constellations[j].y
-);
-if (dist < connectionDistance) {
-activeLinks++;
-const alpha = (1 - dist / connectionDistance) * 0.45;
-ctx.beginPath();
-ctx.moveTo(constellations[i].x, constellations[i].y);
-ctx.lineTo(constellations[j].x, constellations[j].y);
-ctx.strokeStyle = rgba(129, 140, 248, ${alpha});
-ctx.lineWidth = 0.9;
-ctx.stroke();
-}
-}
-const mouseDist = Math.hypot(constellations[i].x - mouse.x, constellations[i].y - mouse.y);
-if (mouseDist < mouseRadius) {
-activeLinks++;
-const alpha = (1 - mouseDist / mouseRadius) * 0.85;
-ctx.beginPath();
-ctx.moveTo(constellations[i].x, constellations[i].y);
-ctx.lineTo(mouse.x, mouse.y);
-ctx.strokeStyle = rgba(232, 121, 249, ${alpha});
-ctx.lineWidth = 1.4;
-ctx.stroke();
-}
-}
-statLinksEl.textContent = activeLinks;
-requestAnimationFrame(animate);
-}
-init();
-animate();
+for(let i=0;i<180;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.3,a:Math.random(),s:(Math.random()-0.5)*0.02});
+for(let i=0;i<75;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.9,vy:(Math.random()-0.5)*0.9,r:Math.random()*2+1.2});
+(function loop(){
+  ctx.fillStyle='rgba(4,5,10,0.85)';ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W*.5,H*.45,50,W*.5,H*.45,Math.max(W,H)*.65);
+  g.addColorStop(0,'rgba(49,16,82,0.25)');g.addColorStop(1,'rgba(4,5,10,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.a+=s.s;if(s.a>1||s.a<0.15)s.s*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fillStyle=`rgba(255,255,255,${s.a})`;ctx.fill()});
+  let links=0;
+  nodes.forEach((n,i)=>{
+    n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+    const dx=m.x-n.x,dy=m.y-n.y,md=Math.hypot(dx,dy);
+    if(md<200&&md>20){n.x+=dx*0.015;n.y+=dy*0.015}
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.28);ctx.fillStyle='rgba(125,211,252,0.9)';ctx.fill();
+    for(let j=i+1;j<nodes.length;j++){
+      const d=Math.hypot(n.x-nodes[j].x,n.y-nodes[j].y);
+      if(d<145){links++;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(129,140,248,${(1-d/145)*0.45})`;ctx.stroke()}
+    }
+    if(md<200){links++;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.strokeStyle=`rgba(232,121,249,${(1-md/200)*0.85})`;ctx.stroke()}
+  });
+  sL.textContent=links;requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
